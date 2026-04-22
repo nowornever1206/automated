@@ -1,70 +1,51 @@
 # Phase 9 — Scene Assembly + Quality Assurance
 
 ## Mục đích
-Lắp ráp tất cả scenes vào composition chính, chạy QA, render test frames.
-Đây là Phase cuối cùng trước khi render full video.
+Lắp ráp tất cả scenes vào composition chính, chạy QA toàn diện.
+**QA bao gồm: visual, technical, TOPIC MATCH, và TIER COMPLIANCE.**
 
 ## Input
 - Gate 8 Report (Code files)
 - Toàn bộ Gate 1-7 Reports (reference)
 
 ## Skill hỗ trợ
-- `verification-before-completion` — bắt buộc test trước khi báo hoàn thành
-- `systematic-debugging` — nếu có lỗi render
+- `verification-before-completion` (BẮT BUỘC) — test trước khi ship
+- `systematic-debugging` (TÙY CHỌN) — nếu có lỗi render
 
 ## Quy trình
 
 ### Bước 1: Composition Assembly
-Nếu video có nhiều Parts:
 ```typescript
-// FullScript composition ghép các parts
 <AbsoluteFill>
-  <Sequence from={0} durationInFrames={PART1_DUR}>
-    <Part1 />
+  <Sequence from={T[0]} durationInFrames={D[0]}>
+    <Scene1 />
   </Sequence>
-  <Sequence from={PART1_DUR} durationInFrames={TRANSITION_DUR}>
-    <TransitionBridge />
+  <Sequence from={T[1]} durationInFrames={D[1]}>
+    <Scene2 />
   </Sequence>
-  <Sequence from={PART1_DUR + TRANSITION_DUR} durationInFrames={PART2_DUR}>
-    <Part2 />
-  </Sequence>
-  <FilmGrain />
-  <Vignette />
+  // ...
+  <FilmGrain />   {/* zIndex 998 */}
+  <Vignette />    {/* zIndex 999 */}
 </AbsoluteFill>
 ```
 
 ### Bước 2: Compile Check
 ```bash
-# Kiểm tra TypeScript compile
 npx tsc --noEmit 2>&1
-
-# Kiểm tra Remotion bundle
 npx remotion compositions 2>&1
 ```
 Nếu có lỗi → sửa ngay, KHÔNG chuyển sang bước tiếp.
 
 ### Bước 3: Test Frame Rendering (BẮT BUỘC)
-Render 5 test frames ở các điểm quan trọng:
 ```bash
-# Frame 0% — Opening / Fade in
 npx remotion still [CompositionId] --frame=0 --output=qa-0pct.png
-
-# Frame 25% — Giữa phần đầu
-npx remotion still [CompositionId] --frame=[25% frame] --output=qa-25pct.png
-
-# Frame 50% — Giữa video (hoặc transition point)
-npx remotion still [CompositionId] --frame=[50% frame] --output=qa-50pct.png
-
-# Frame 75% — Giữa phần cuối
-npx remotion still [CompositionId] --frame=[75% frame] --output=qa-75pct.png
-
-# Frame 95% — Gần kết thúc (trước fade out)
-npx remotion still [CompositionId] --frame=[95% frame] --output=qa-95pct.png
+npx remotion still [CompositionId] --frame=[25%] --output=qa-25pct.png
+npx remotion still [CompositionId] --frame=[50%] --output=qa-50pct.png
+npx remotion still [CompositionId] --frame=[75%] --output=qa-75pct.png
+npx remotion still [CompositionId] --frame=[95%] --output=qa-95pct.png
 ```
 
 ### Bước 4: Visual QA Checklist
-Xem xét MỖI test frame:
-
 ```
 VISUAL QA:
 ┌────┬────────────────────────────────┬────────┐
@@ -73,13 +54,11 @@ VISUAL QA:
 │ V1 │ Màu sắc khớp Phase 2 palette  │ [ ]    │
 │ V2 │ Text đọc được, không bị cắt   │ [ ]    │
 │ V3 │ Icons/Assets render đúng      │ [ ]    │
-│ V4 │ Không có khoảng trống đen bất │ [ ]    │
-│    │ thường giữa các scenes        │        │
+│ V4 │ Không có khoảng trống đen     │ [ ]    │
 │ V5 │ FilmGrain + Vignette hiện     │ [ ]    │
 │ V6 │ Animation không bị giật       │ [ ]    │
-│ V7 │ Mỗi frame có nội dung (không  │ [ ]    │
-│    │ có frame đen đơn thuần)        │        │
-│ V8 │ Transition giữa Parts mượt mà │ [ ]    │
+│ V7 │ Mỗi frame có nội dung         │ [ ]    │
+│ V8 │ Transition giữa Parts mượt    │ [ ]    │
 └────┴────────────────────────────────┴────────┘
 ```
 
@@ -93,38 +72,70 @@ TECHNICAL QA:
 │ T2 │ No console warnings/errors     │ [ ]    │
 │ T3 │ Root.tsx registered đúng       │ [ ]    │
 │ T4 │ durationInFrames = sum(D[])    │ [ ]    │
-│ T5 │ FPS = 30 (hoặc target)        │ [ ]    │
-│ T6 │ Resolution = 1920x1080        │ [ ]    │
+│ T5 │ FPS = 30                       │ [ ]    │
+│ T6 │ Resolution = 1920x1080         │ [ ]    │
 │ T7 │ Không hardcoded frame numbers  │ [ ]    │
 │ T8 │ Art Direction specs matched    │ [ ]    │
 └────┴────────────────────────────────┴────────┘
 ```
 
-### Bước 6: Scoring
+### Bước 6: TOPIC MATCH QA (MỚI — BẮT BUỘC)
+
+> **⚠️ QA NÀY BẮT BUỘC — Đảm bảo mọi thứ ĐÚNG CHỦ ĐỀ.**
+
+```
+TOPIC MATCH QA:
+┌────┬─────────────────────────────────────────────┬────────┐
+│ #  │ Kiểm tra                                     │ Status │
+├────┼─────────────────────────────────────────────┼────────┤
+│ M1 │ Tất cả icons liên quan đến chủ đề [X]       │ [ ]    │
+│ M2 │ Không có icon generic/off-topic              │ [ ]    │
+│ M3 │ Components khớp Phase 3 assignment           │ [ ]    │
+│ M4 │ Không thêm component ngoài plan              │ [ ]    │
+│ M5 │ Motion style phù hợp Category [X]            │ [ ]    │
+│ M6 │ Color accents phù hợp mood chủ đề           │ [ ]    │
+│ M7 │ Particles (nếu có) phù hợp atmosphere       │ [ ]    │
+│ M8 │ Mỗi component giải thích được lý do dùng    │ [ ]    │
+└────┴─────────────────────────────────────────────┴────────┘
+```
+
+### Bước 7: TIER COMPLIANCE QA (BẮT BUỘC — CONSTITUTION §4)
+```
+TIER COMPLIANCE:
+┌────────────────────────────────────────────────────────────┐
+│ CORE elements per scene: [min]/[avg]/[max] (target: ≥ 3)  │
+│ COMMON coverage: [N]% scenes (target: ≥ 40%)              │
+│ RARE count: [N] (target: ≤ 2)                             │
+│ RARE placement: Scene [N], [N] (Hook/Climax only?)        │
+│ No COMMON primitive repeated > 3x consecutively: ✅/❌    │
+│ Diversity: [N] unique primitives (target: ≥ 5)            │
+│ No AVOIDED components used: ✅/❌                          │
+└────────────────────────────────────────────────────────────┘
+```
+
+### Bước 8: Scoring
 ```
 SCORING:
 - Visual QA: [N]/8
 - Technical QA: [N]/8
-- Total: [N]/16
+- Topic Match QA: [N]/8
+- Tier Compliance: [PASS/FAIL]
+
+TOTAL: [N]/24 + Tier [PASS/FAIL]
 
 VERDICT:
-- 14-16/16: ✅ SHIP — Render full video now
-- 11-13/16: ⚠️ ACCEPTABLE — Render with noted issues
-- < 11/16:  🔴 BLOCK — Fix issues first, re-run QA
+- 22-24/24 + Tier PASS: ✅ SHIP — Render full video now
+- 18-21/24 + Tier PASS: ⚠️ ACCEPTABLE — Render with noted issues
+- < 18/24 OR Tier FAIL: 🔴 BLOCK — Fix issues first, re-run QA
 ```
 
-### Bước 7: Render (nếu PASS)
+### Bước 9: Render (nếu PASS)
 ```bash
-# Render full video
-npx remotion render [CompositionId] --output=output/[VideoName].mp4 --codec=h264
-
-# Verify output
-ls -la output/[VideoName].mp4
+npx remotion render [CompositionId] --output=out/[VideoName].mp4 --codec=h264
 ```
 
-### Bước 8: Cleanup
+### Bước 10: Cleanup
 ```bash
-# Xóa test frames
 rm qa-*.png
 ```
 
@@ -133,28 +144,38 @@ rm qa-*.png
 ═══════════════════════════════════
     GATE 9 PASSED — FINAL
 ═══════════════════════════════════
-Phase: Scene Assembly + QA
-
 Video: [Tên]
+Category: [PSYCHOLOGY/BUSINESS/TECHNOLOGY/EDUCATION/PRODUCT/MOTIVATION/FINANCE/NARRATIVE]
 Duration: [N] seconds ([N] frames @ [N]fps)
 Resolution: [W]x[H]
-File: output/[VideoName].mp4
+File: out/[VideoName].mp4
 Size: [N] MB
 
-QA Score: [N]/16
+QA Score: [N]/24 + Tier [PASS]
 - Visual: [N]/8
 - Technical: [N]/8
+- Topic Match: [N]/8
+- Tier: PASS
+
+Component Usage:
+- CORE: [list] — mọi scene
+- COMMON: [list] — [N]% scenes
+- RARE: [list] — Scene [N] only
+
+Topic Compliance: ✅ All components match Category [X]
+No unauthorized components: ✅
+No off-topic assets: ✅
 
 Phases Completed:
-✅ Phase 1 — Role & Constraints
-✅ Phase 2 — Art Direction
-✅ Phase 3 — Storyboard
-✅ Phase 4 — Asset Inventory
-✅ Phase 5 — SVG Generation
-✅ Phase 6 — Motion Primitives
-✅ Phase 7 — Architecture
-✅ Phase 8 — Code Generation
-✅ Phase 9 — Assembly + QA
+✅ Phase 1 — Role & Constraints (Category: [X])
+✅ Phase 2 — Art Direction (Component Pre-Selection)
+✅ Phase 3 — Storyboard (Component Assignment)
+✅ Phase 4 — Asset Inventory (Topic Relevance Check)
+✅ Phase 5 — SVG Generation (Topic-matched assets)
+✅ Phase 6 — Motion Primitives (Category-appropriate)
+✅ Phase 7 — Architecture (Import validation)
+✅ Phase 8 — Code Generation (No unauthorized changes)
+✅ Phase 9 — Assembly + QA (Full compliance)
 
 Status: ✅ VIDEO COMPLETE
 ═══════════════════════════════════

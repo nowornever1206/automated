@@ -2,70 +2,78 @@
 
 ## Mục đích
 Thiết kế cây component Remotion TRƯỚC KHI viết code.
-Đảm bảo: "One responsibility per component. Scenes compose, don't animate."
+**Component tree phải phản ánh ĐÚNG các quyết định từ Phase 2-6, không thêm component ngoài plan.**
 
 ## Input
-- Gate 6 Report (Primitives list)
-- Gate 3 Report (Scene list + Types)
+- Gate 6 Report (Primitives list + topic match)
+- Gate 3 Report (Scene list + Component assignments)
 - Gate 4 Report (Asset inventory)
 
 ## Skill hỗ trợ
-- `remotion-best-practices` — DNA tokens, component patterns
+- `remotion-best-practices` (BẮT BUỘC) — DNA tokens, component patterns
 
 ## Quy trình
 
-### Bước 1: Component Tree
+### Bước 1: Component Tree — CHỈ dùng components đã chọn từ Phase 3
+
+> **⚠️ KHÔNG thêm component nào chưa được approve ở Phase 2-3.**
+
 ```
 src/
 ├── [VideoName]/
-│   └── index.tsx              ← Main composition (ONLY composition logic)
-├── atoms/                     ← Reusable animation primitives
-│   ├── Blur.tsx
-│   ├── Punch.tsx
-│   ├── WbW.tsx
-│   └── [NewPrimitive].tsx     ← Từ Phase 6
-├── components/                ← Layout & structural components
-│   ├── Scene.tsx              ← Scene wrapper (fadeIn/fadeOut/zoom)
-│   ├── Overview.tsx           ← Flowchart overview
-│   ├── Camera.tsx             ← Camera system
-│   └── [NewComponent].tsx
-├── motion/                    ← Motion utilities
-│   ├── AnimLine.tsx
-│   └── LineNode.tsx
-└── Root.tsx                   ← Composition registration
+│   └── index.tsx              ← Main composition (Sequence timeline)
+├── atoms/                     ← LOCKED — chỉ import, không sửa
+│   ├── [Atoms đã chọn từ Phase 3]
+│   └── [New atom nếu Phase 6 yêu cầu]
+├── templates/                 ← LOCKED — chỉ import, không sửa
+│   └── [Templates đã chọn từ Phase 3]
+├── components/                ← LOCKED — chỉ import, không sửa
+│   └── [Characters nếu cần]
+├── motion/
+│   ├── tokens.ts              ← LOCKED — import COLORS, FONTS, SPRINGS
+│   └── hooks.ts               ← LOCKED — import hooks đã chọn
+└── Root.tsx                   ← Thêm Composition mới
 ```
 
-### Bước 2: Responsibility Matrix
+### Bước 2: Scene → Import Map
+
+```
+IMPORT MAP (chỉ import những gì ĐÃ QUYẾT ĐỊNH):
+┌────┬──────────────────┬────────────────────────────────────┐
+│ #  │ Scene            │ Imports cần thiết                  │
+├────┼──────────────────┼────────────────────────────────────┤
+│ S1 │ Hook             │ BigTextReveal, COLORS              │
+│ S2 │ Pain Points      │ StackList, CrossOut, COLORS        │
+│ S3 │ Solution Reveal  │ ImpactWord, ParticleOverlay, COLORS│
+│ ...│ ...              │ ...                                │
+└────┴──────────────────┴────────────────────────────────────┘
+
+VERIFY:
+- Mỗi import có scene sử dụng? ✅
+- Có import thừa không? ✅ Đã loại bỏ
+- Có import thiếu không? ✅ Đã bổ sung
+```
+
+### Bước 3: Responsibility Matrix
 ```
 ┌────────────────┬─────────────────────────────────────┐
 │ Layer          │ Responsibility                      │
 ├────────────────┼─────────────────────────────────────┤
 │ Root.tsx       │ Register composition, set fps/size  │
 │ [Video]/index  │ Timeline sequencing (T[], D[])      │
-│ Scene wrapper  │ FadeIn/FadeOut/Zoom (NO content)    │
-│ atoms/*        │ Single animation effect             │
-│ components/*   │ Layout + positioning (NO animation) │
-│ motion/*       │ Line drawing + node positioning     │
+│ atoms/*        │ Single animation effect (LOCKED)    │
+│ templates/*    │ Reusable scene patterns (LOCKED)    │
+│ components/*   │ Character/icon rendering (LOCKED)   │
+│ motion/*       │ Tokens + hooks (LOCKED)             │
 └────────────────┴─────────────────────────────────────┘
-```
-
-### Bước 3: Props Interface Design
-Với mỗi component mới, định nghĩa TypeScript interface:
-```typescript
-interface SceneProps {
-  start: number;    // Frame bắt đầu (từ T[])
-  dur: number;      // Duration (từ D[])
-  children: React.ReactNode;
-}
 ```
 
 ### Bước 4: File Creation Plan
 ```
 FILES TO CREATE:
 [ ] src/[VideoName]/index.tsx — [N] lines estimated
-[ ] src/atoms/[New].tsx — nếu có primitive mới
-[ ] src/components/[New].tsx — nếu có component mới
-[ ] Update Root.tsx — register composition
+[ ] src/atoms/[New].tsx — CHỈ nếu Phase 6 yêu cầu (with topic justification)
+[ ] Update Root.tsx — register new Composition
 ```
 
 ## Output — GATE 7 REPORT
@@ -74,8 +82,10 @@ FILES TO CREATE:
 Phase: Component Architecture
 Deliverables:
 - Component tree: [N] files
-- New components: [N]
-- Reused components: [N]
+- Reused atoms: [N] (all topic-justified from Phase 3)
+- Reused templates: [N]
+- New atoms: [N] (if any, with justification)
+- Import map: ✅ No unused imports, no missing imports
 - File creation plan: ✅ Ready
 Status: ✅ READY FOR PHASE 8
 ════════════════════════

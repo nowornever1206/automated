@@ -2,10 +2,14 @@
 
 ## Mục đích
 Tạo hoặc xác nhận tất cả SVG assets đã liệt kê trong Phase 4.
+**Chỉ tạo assets đã PASS topic-relevance check. Không tạo icon off-topic.**
 
 ## Input
-- Gate 4 Report (Asset checklist với gap analysis)
-- Gate 2 Report (Icon style rules)
+- Gate 4 Report (Asset checklist + topic relevance + gap analysis)
+- Gate 2 Report (Icon style rules, chủ đề icons)
+
+## Skill hỗ trợ
+- `openclaw-video-toolkit` (TÙY CHỌN) — AI image generation nếu cần
 
 ## Quy trình
 
@@ -15,16 +19,15 @@ Từ Gap Report (Phase 4), chia assets thành:
 - **Tier 2 — Generate SVG**: Dùng AI image generation rồi trace thành SVG
 - **Tier 3 — Find & Adapt**: Tìm trong thư viện icon có sẵn, điều chỉnh style
 
-### Bước 2: SVG Design Specs
+### Bước 2: SVG Design Specs — THEO CHỦ ĐỀ
 Với mỗi asset cần tạo:
 ```
 ASSET: [tên]
 - Type: [Tier 1/2/3]
-- Style: Flat design, no gradients (trừ subtle)
-- Layers: [Liệt kê parts có thể animate độc lập]
+- Topic Relevance: [Giải thích tại sao icon này cần cho chủ đề X]
+- Style: Solid Pictogram (DNA default), matching Phase 2 icon style
 - Colors: [Từ Phase 2 palette]
 - Size target: [width x height px]
-- Naming: [component-name].svg hoặc inline JSX
 ```
 
 ### Bước 3: Quy tắc SVG cho Remotion
@@ -33,31 +36,27 @@ SVG RULES:
 ✅ DO:
 - Layered để từng phần animate được
 - viewBox chuẩn (không dùng fixed width/height)
-- Dùng currentColor cho fill/stroke (dễ theme)
-- Optimize paths (không có điểm thừa)
-- Naming conventions: kebab-case cho files
+- Dùng currentColor cho fill/stroke
+- Naming: kebab-case, topic-prefixed (vd: flaticon-search.svg)
 
 ❌ DON'T:
+- Không tạo icon không liên quan chủ đề
 - Không dùng gradient nặng
-- Không dùng filter phức tạp trong SVG (dùng CSS filter thay thế)
 - Không embed raster image trong SVG
-- Không dùng text element (dùng React text component thay thế)
+- Không dùng text element (dùng React text)
 ```
 
-### Bước 4: Tạo Assets
+### Bước 4: Tạo Assets + Topic Verify
 Với mỗi asset:
 1. Viết code SVG hoặc React component
-2. Đặt vào đúng thư mục: `/public/icons/` hoặc `/src/atoms/`
-3. Kiểm tra render bằng Remotion Studio
+2. **Kiểm tra: "Người xem có hiểu icon này liên quan đến chủ đề không?"**
+3. Đặt vào `/public/icons/` hoặc `/src/atoms/`
 4. Đánh dấu `[✓]` trong Asset Checklist
+5. Nếu icon quá generic → redesign hoặc thay thế
 
 ### Bước 5: Verify All Assets
 ```bash
-# Liệt kê tất cả assets vừa tạo
 ls public/icons/
-ls src/atoms/
-
-# Test render 1 frame có chứa asset mới
 npx remotion still [CompositionId] --frame=[N] --output=test-asset.png
 ```
 
@@ -66,9 +65,10 @@ npx remotion still [CompositionId] --frame=[N] --output=test-asset.png
 ═══ GATE 5 PASSED ═══
 Phase: SVG Asset Generation
 Deliverables:
-- Assets created: [N]
+- Assets created: [N] (all topic-relevant)
 - Assets reused: [N]
-- All items in Phase 4 checklist: ✅ Completed
+- All Phase 4 checklist items: ✅ Completed
+- Topic relevance: 100% — no off-topic assets
 - Test render: ✅ Passed
 Status: ✅ READY FOR PHASE 6
 ════════════════════════

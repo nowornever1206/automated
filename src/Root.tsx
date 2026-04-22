@@ -13,10 +13,64 @@ import { Part2Priorities } from "./Part2Priorities";
 import { AtomShowcase } from "./AtomShowcase";
 import { FullScript } from "./FullScript";
 import { ThePromise } from "./ThePromise";
+import { ReAttract } from "./ReAttract";
+import { TheHookFull } from "./TheHookFull";
+import { StudyHook } from "./StudyHook";
+import { UltimateStudy } from "./UltimateStudy";
+import { FlaticonPromo, FLATICON_DURATION } from "./FlaticonPromo";
+import { GlyphosateEdit } from "./GlyphosateEdit";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="GlyphosateEdit"
+        component={GlyphosateEdit}
+        durationInFrames={1410}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="FlaticonPromo"
+        component={FlaticonPromo}
+        durationInFrames={FLATICON_DURATION}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="UltimateStudy"
+        component={UltimateStudy}
+        durationInFrames={4500}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="StudyHook"
+        component={StudyHook}
+        durationInFrames={2670}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="TheHookFull"
+        component={TheHookFull}
+        durationInFrames={2460}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="ReAttract"
+        component={ReAttract}
+        durationInFrames={1800}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="ThePromise"
         component={ThePromise}

@@ -1,83 +1,94 @@
 # Phase 6 — Motion Primitives Definition
 
 ## Mục đích
-Định nghĩa TẤT CẢ animation primitives cần thiết TRƯỚC KHI viết code scene.
-Đảm bảo đa dạng thị giác — không lặp cùng 1 hiệu ứng quá 3 lần liên tiếp.
+Định nghĩa TẤT CẢ animation primitives cần thiết TRƯỚC KHI viết code.
+**Chọn motion phù hợp MOOD của chủ đề — video tâm lý dùng motion khác video tech.**
 
 ## Input
-- Gate 3 Report (Scene list + Scene types)
+- Gate 3 Report (Scene list + Component assignments)
 - Gate 2 Report (Motion Style từ Art Direction)
-- Thư viện primitives hiện có
+- Component library (atoms/, motion/hooks.ts)
 
 ## Skill hỗ trợ
-- `remotion-best-practices` — đảm bảo dùng Remotion API đúng chuẩn
+- `remotion-best-practices` (BẮT BUỘC) — Remotion API đúng chuẩn
 
 ## Quy trình
 
-### Bước 1: Inventory Primitives hiện có
-Scan `/src/atoms/`, `/src/motion/`, `/src/components/` để liệt kê:
+### Bước 1: Inventory — TOÀN BỘ primitives hiện có
+
 ```
-EXISTING PRIMITIVES:
-┌────────────┬──────────────────────┬──────────────────────────┐
-│ Name       │ Animation Type       │ Parameters               │
-├────────────┼──────────────────────┼──────────────────────────┤
-│ Blur       │ Blur-in text         │ delay, size, color, glow │
-│ Punch      │ Scale-slam text      │ delay, size, color       │
-│ WbW        │ Word-by-word drop    │ delay, words, color      │
-│ Badge      │ Slide-in label       │ delay, text, color       │
-│ AnimLine   │ Draw line A→B        │ x1,y1,x2,y2, delay      │
-│ LineNode   │ Node at position     │ type, x, y, delay        │
-│ Camera     │ Pan/Zoom keyframes   │ keyframes[]              │
-│ FilmGrain  │ Noise overlay        │ —                        │
-│ Vignette   │ Edge darkening       │ —                        │
-└────────────┴──────────────────────┴──────────────────────────┘
+AVAILABLE PRIMITIVES:
+┌─────────────────────┬──────────────────────┬──────────┬──────────────────────────┐
+│ Name                │ Animation Type       │ Tier     │ Best for Category        │
+├─────────────────────┼──────────────────────┼──────────┼──────────────────────────┤
+│ useFadeIn           │ Opacity 0→1          │ CORE     │ ALL                      │
+│ useSlideIn          │ Slide from L/R/T/B   │ CORE     │ ALL                      │
+│ useSnapIn           │ Spring scale pop     │ COMMON   │ PRODUCT, EDUCATION       │
+│ useScalePunch       │ 1.2→1 slam           │ COMMON   │ MOTIVATION, PSYCHOLOGY   │
+│ useSelfDraw         │ SVG path draw        │ COMMON   │ TECHNOLOGY, EDUCATION    │
+│ useIdleOscillate    │ Continuous swing     │ COMMON   │ NARRATIVE, MOTIVATION    │
+│ BigTextReveal       │ Full-screen text     │ COMMON   │ ALL (hook/close)         │
+│ KeywordCards        │ Card cascade         │ COMMON   │ BUSINESS, PRODUCT        │
+│ SequentialLines     │ Line-by-line         │ COMMON   │ TECHNOLOGY, EDUCATION    │
+│ DarkBeat            │ Rhythmic beat        │ COMMON   │ MOTIVATION, PSYCHOLOGY   │
+│ CounterReveal       │ Number counting      │ COMMON   │ FINANCE, BUSINESS        │
+│ ImpactWord          │ Single word slam     │ RARE     │ MOTIVATION (hook only)   │
+│ TriedItAllList      │ Animated checklist   │ RARE     │ PRODUCT (pain points)    │
+│ ParticleOverlay     │ Ambient particles    │ COMMON   │ NARRATIVE, MOTIVATION    │
+│ CrossOut            │ Strikethrough        │ COMMON   │ PSYCHOLOGY (myth-bust)   │
+│ AnimeScene          │ Cinematic crossfade  │ RARE     │ NARRATIVE (climax only)  │
+│ TerminalScene       │ Code typing          │ RARE     │ TECHNOLOGY only          │
+│ StatReveal          │ Number counter       │ COMMON   │ BUSINESS, FINANCE, PROD  │
+│ BarChart            │ Horizontal bars      │ COMMON   │ FINANCE, BUSINESS        │
+│ LineChart           │ Progressive draw     │ COMMON   │ FINANCE, TECHNOLOGY      │
+│ PieChart            │ Animated donut       │ COMMON   │ FINANCE, BUSINESS        │
+│ CaptionOverlay      │ Word-level captions  │ COMMON   │ EDUCATION, NARRATIVE     │
+└─────────────────────┴──────────────────────┴──────────┴──────────────────────────┘
 ```
 
-### Bước 2: Gap Analysis theo Scene Types
-Đối chiếu Scene list (Phase 3) với Primitives hiện có:
+### Bước 2: Scene → Primitive Mapping — THEO CHỦ ĐỀ
+
+> **⚠️ Chọn primitive PHÙ HỢP category. Tra cột "Best for Category" ở trên.**
+
 ```
 SCENE → PRIMITIVE MAPPING:
-S1 (OVERVIEW) → Blur + Badge + Overview flowchart ✅
-S2 (TITLE)    → Blur ✅
-S3 (DIAGRAM)  → Camera + AnimLine + LineNode ✅
-S4 (SPLIT)    → ??? ❌ THIẾU split-screen primitive
-S5 (LIST)     → Badge ✅
-S6 (PUNCH)    → Punch ✅
-S7 (DIAGRAM)  → Camera + AnimLine ✅ (nhưng lặp S3!)
+S1 ([Scene name]) → [Primitive] — LÝ DO: [giải thích phù hợp chủ đề]
+S2 ([Scene name]) → [Primitive] — LÝ DO: [giải thích phù hợp chủ đề]
+...
+
+TOPIC MATCH CHECK:
+- Tất cả primitives phù hợp Category [X]? ✅/❌
+- Có primitive nào trong cột "Best for" KHÔNG chứa Category hiện tại? → Giải thích lý do dùng
 ```
 
 ### Bước 3: Diversity Check
-Quy tắc bắt buộc:
 ```
 DIVERSITY RULES:
 - Không dùng cùng 1 primitive > 3 lần LIÊN TIẾP
-- Mỗi Section (group of 3-5 scenes) phải dùng ít nhất 3 loại primitive khác nhau
-- Scene cuối (Punch/Closing) PHẢI khác biệt rõ rệt với các scene trước
+- Mỗi Section phải dùng ít nhất 3 loại primitive khác nhau
+- Scene cuối PHẢI khác biệt rõ rệt với các scene trước
+- RARE primitives chỉ ở hook/climax (CONSTITUTION §4)
 ```
 
-Nếu vi phạm → Thiết kế primitive mới hoặc biến thể mới.
-
-### Bước 4: Design Primitives mới (nếu cần)
-Với mỗi primitive cần tạo:
-```
-NEW PRIMITIVE: [Tên]
-- What it animates: [Mô tả]
-- Parameters: [Liệt kê]
-- Remotion API: interpolate / spring / Easing.[type]
-- Duration mặc định: [N frames]
-- Use case: Scene [N] — [lý do]
-- Code location: src/atoms/[Tên].tsx hoặc inline
-```
-
-### Bước 5: Motion Variety Map
-Tạo bản đồ thị giác để đảm bảo diversity:
+### Bước 4: Motion Variety Map
 ```
 MOTION MAP (mỗi ký hiệu = 1 scene):
 ░ = Static/Simple   ▒ = Medium   ▓ = Complex
 
 S1 ▒  S2 ░  S3 ▓  S4 ▒  S5 ░  S6 ▓  S7 ▒  S8 ░  S9 ▓
 
-Đánh giá: ✅ Có sự luân phiên nhịp nhàng giữa đơn giản và phức tạp
+✅ Luân phiên nhịp nhàng giữa đơn giản và phức tạp
+```
+
+### Bước 5: Design Primitives mới (nếu cần — HIẾM KHI)
+```
+NEW PRIMITIVE: [Tên]
+- What it animates: [Mô tả]
+- Topic Relevance: [Tại sao chủ đề này CẦN primitive mới]
+- Parameters: [...]
+- Duration mặc định: [N frames]
+- Code location: src/atoms/[Tên].tsx
+- Tier: COMMON / RARE
 ```
 
 ## Output — GATE 6 REPORT
@@ -86,10 +97,12 @@ S1 ▒  S2 ░  S3 ▓  S4 ▒  S5 ░  S6 ▓  S7 ▒  S8 ░  S9 ▓
 Phase: Motion Primitives Definition
 Deliverables:
 - Existing primitives used: [N]
-- New primitives created: [N]
-- Total unique primitive types: [N]
-- Max consecutive repetition: [N] (target: ≤ 3)
+- New primitives created: [N] (with topic justification)
+- Total unique types: [N]
+- Max consecutive repetition: [N] (target ≤ 3)
 - Diversity check: ✅ Passed
+- Topic match: ✅ All primitives appropriate for Category [X]
+- Tier Compliance: CORE ✅ | COMMON ✅ | RARE ≤ 2 ✅
 Status: ✅ READY FOR PHASE 7
 ════════════════════════
 ```
