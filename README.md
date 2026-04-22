@@ -3,6 +3,8 @@
 > **AI-Driven Video Production Pipeline** built on Remotion, React, and TypeScript.
 > Every video passes through a mandatory 9-Phase workflow governed by a locked Constitution.
 
+📖 **[Getting Started — Hướng dẫn chi tiết cho người mới](GETTING_STARTED.md)**
+
 ---
 
 ## 🏗️ System Architecture
