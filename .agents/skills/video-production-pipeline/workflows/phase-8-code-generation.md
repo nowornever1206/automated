@@ -101,6 +101,11 @@ CROSS-REFERENCE:
 />
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày code đã tạo + compile result cho user.
+> Hỏi: **"Bạn xác nhận Phase 8? Code compile sạch và đúng Phase 3 plan chưa?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 9. CHỜ user xác nhận.**
+
 ## Output — GATE 8 REPORT
 ```
 ═══ GATE 8 PASSED ═══
@@ -121,4 +126,4 @@ Status: ✅ READY FOR PHASE 9
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 9 — Scene Assembly + QA
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

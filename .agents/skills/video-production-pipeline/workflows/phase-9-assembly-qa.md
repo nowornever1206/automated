@@ -139,6 +139,11 @@ npx remotion render [CompositionId] --output=out/[VideoName].mp4 --codec=h264
 rm qa-*.png
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP (FINAL)
+> **DỪNG LẠI ĐÂY.** Trình bày QA Score + Rendered Video cho user.
+> Hỏi: **"Bạn xác nhận Phase 9? Video đã render xong, QA score đạt chưa? Cần chỉnh gì không?"**
+> **CHỜ user xác nhận trước khi tuyên bố VIDEO COMPLETE.**
+
 ## Output — GATE 9 REPORT (FINAL)
 ```
 ═══════════════════════════════════
@@ -167,18 +172,20 @@ No unauthorized components: ✅
 No off-topic assets: ✅
 
 Phases Completed:
-✅ Phase 1 — Role & Constraints (Category: [X])
-✅ Phase 2 — Art Direction (Component Pre-Selection)
-✅ Phase 3 — Storyboard (Component Assignment)
-✅ Phase 4 — Asset Inventory (Topic Relevance Check)
-✅ Phase 5 — SVG Generation (Topic-matched assets)
-✅ Phase 6 — Motion Primitives (Category-appropriate)
-✅ Phase 7 — Architecture (Import validation)
-✅ Phase 8 — Code Generation (No unauthorized changes)
-✅ Phase 9 — Assembly + QA (Full compliance)
+✅ Phase 1 — Role & Constraints (Category: [X]) — User confirmed
+✅ Phase 2 — Art Direction (Component Pre-Selection) — User confirmed
+✅ Phase 3 — Storyboard (Component Assignment) — User confirmed
+✅ Phase 4 — Asset Inventory (Topic Relevance Check) — User confirmed
+✅ Phase 5 — SVG Generation (Topic-matched assets) — User confirmed
+✅ Phase 6 — Motion Primitives (Category-appropriate) — User confirmed
+✅ Phase 7 — Architecture (Import validation) — User confirmed
+✅ Phase 8 — Code Generation (No unauthorized changes) — User confirmed
+✅ Phase 9 — Assembly + QA (Full compliance) — User confirmed
 
 Status: ✅ VIDEO COMPLETE
 ═══════════════════════════════════
 ```
+
+> ⛔ **AI DỪNG Ở ĐÂY. CHỜ USER XÁC NHẬN LẦN CUỐI.**
 
 ## 🎬 END OF PIPELINE

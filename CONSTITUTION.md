@@ -16,6 +16,7 @@
 5. **DNA tokens (colors, fonts, springs) là khóa cứng.** Chỉ thêm variant, không sửa core.
 6. **Mỗi Phase phải có Gate Report.** Không bỏ qua Gate.
 7. **ĐÚNG CHỦ ĐỀ trên hết.** Component được chọn vì PHÙ HỢP nội dung, KHÔNG phải vì mới. Tham khảo `references/component-selection-guide.md`.
+8. **DỪNG SAU MỖI PHASE.** AI PHẢI xuất Gate Report rồi DỪNG LẠI chờ user xác nhận. TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase tiếp theo. Nếu user nói "render video" hoặc "làm nhanh" → vẫn phải dừng sau mỗi Phase.
 
 
 ---

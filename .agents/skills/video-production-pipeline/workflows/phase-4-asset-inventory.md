@@ -109,6 +109,11 @@ GAP REPORT:
 - Topic relevance: [N]/[N] assets passed check (target: 100%)
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Asset Inventory + Topic Relevance Check cho user.
+> Hỏi: **"Bạn xác nhận Phase 4? Asset list và topic relevance có OK không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 5. CHỜ user xác nhận.**
+
 ## Output — GATE 4 REPORT
 ```
 ═══ GATE 4 PASSED ═══
@@ -124,4 +129,4 @@ Status: ✅ READY FOR PHASE 5
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 5 — SVG Asset Generation
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

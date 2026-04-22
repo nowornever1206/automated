@@ -76,6 +76,11 @@ Hỏi user:
 - Có chia thành nhiều phần (Parts) không?
 - Cần render riêng từng phần hay chỉ full video?
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Gate 1 Report cho user.
+> Hỏi: **"Bạn xác nhận Phase 1? Có cần điều chỉnh category, duration, hoặc constraints gì không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 2. CHỜ user xác nhận.**
+
 ## Output — GATE 1 REPORT
 ```
 ═══ GATE 1 PASSED ═══
@@ -93,4 +98,4 @@ Status: ✅ READY FOR PHASE 2
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 2 — Art Direction & Visual System
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

@@ -91,6 +91,11 @@ NEW PRIMITIVE: [Tên]
 - Tier: COMMON / RARE
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Motion Primitive Map cho user.
+> Hỏi: **"Bạn xác nhận Phase 6? Motion primitives có phù hợp chủ đề và đa dạng không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 7. CHỜ user xác nhận.**
+
 ## Output — GATE 6 REPORT
 ```
 ═══ GATE 6 PASSED ═══
@@ -107,4 +112,4 @@ Status: ✅ READY FOR PHASE 7
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 7 — Component Architecture
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

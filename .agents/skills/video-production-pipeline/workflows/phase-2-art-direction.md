@@ -116,10 +116,10 @@ MOTION STYLE:
 MOOD: "[2-3 câu mô tả cảm giác PHÙ HỢP chủ đề]"
 ```
 
-## Checkpoint — User Approval
-> ⚠️ **DỪNG LẠI ĐÂY.** Trình bày Visual System + Component Pre-Selection cho user.
-> Hỏi: "Bạn đồng ý với visual system và component selection này không?"
-> **KHÔNG TIẾN HÀNH PHASE 3 CHO ĐẾN KHI USER XÁC NHẬN.**
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Visual System + Component Pre-Selection cho user.
+> Hỏi: **"Bạn xác nhận Phase 2? Visual system, component selection, và AVOIDED list có OK không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 3. CHỜ user xác nhận.**
 
 ## Output — GATE 2 REPORT
 ```
@@ -143,4 +143,4 @@ Status: ✅ READY FOR PHASE 3
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 3 — Story & Timeline Structure
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

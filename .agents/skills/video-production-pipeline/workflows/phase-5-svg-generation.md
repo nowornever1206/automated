@@ -60,6 +60,11 @@ ls public/icons/
 npx remotion still [CompositionId] --frame=[N] --output=test-asset.png
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày danh sách assets đã tạo cho user.
+> Hỏi: **"Bạn xác nhận Phase 5? Assets đã tạo đủ và đúng chủ đề chưa?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 6. CHỜ user xác nhận.**
+
 ## Output — GATE 5 REPORT
 ```
 ═══ GATE 5 PASSED ═══
@@ -74,4 +79,4 @@ Status: ✅ READY FOR PHASE 6
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 6 — Motion Primitives Definition
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

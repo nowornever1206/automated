@@ -32,9 +32,37 @@ Kích hoạt khi người dùng nói:
 ## 🔒 QUY TẮC VÀNG
 
 > **KHÔNG ĐƯỢC BỎ QUA BẤT KỲ PHASE NÀO.**
-> Mỗi Phase phải có output rõ ràng và được user xác nhận trước khi chuyển Phase tiếp theo.
-> Nếu user nói "bỏ qua" hoặc "làm nhanh" → Trả lời:
-> *"Bỏ qua Phase sáng tạo sẽ dẫn đến video generic. Tôi đề xuất ít nhất chạy Phase [N] ở chế độ rút gọn. Bạn đồng ý?"*
+> **KHÔNG ĐƯỢC TỰ ĐỘNG CHUYỂN PHASE.** Mỗi Phase phải DỪNG LẠI, xuất Gate Report, và CHỜ user xác nhận.
+
+### ⛔ MANDATORY CHECKPOINT PROTOCOL
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  SAU MỖI PHASE, AI PHẢI:                                    │
+│                                                              │
+│  1. Xuất GATE REPORT đầy đủ                                 │
+│  2. Hỏi: "Bạn xác nhận Phase [N]? Có cần điều chỉnh gì?"  │
+│  3. ⛔ DỪNG LẠI — KHÔNG viết thêm gì                        │
+│  4. CHỜ user trả lời                                         │
+│  5. Chỉ bắt đầu Phase tiếp KHI user nói OK/xác nhận/tiếp   │
+│                                                              │
+│  ⚠️ NGAY CẢ KHI user nói "render video" hoặc "làm nhanh"   │
+│     → VẪN PHẢI dừng sau mỗi Phase                           │
+│                                                              │
+│  ⚠️ NGAY CẢ KHI Gate Report đã PASS                        │
+│     → VẪN PHẢI chờ user xác nhận                             │
+│                                                              │
+│  VI PHẠM = BỎ QUA SÁNG TẠO = VIDEO KÉM CHẤT LƯỢNG         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Nếu user nói "bỏ qua" hoặc "làm nhanh":
+```
+Trả lời: "Bỏ qua Phase sáng tạo sẽ dẫn đến video generic.
+Tôi đề xuất ít nhất chạy Phase [N] ở chế độ rút gọn. Bạn đồng ý?"
+→ Vẫn phải xuất Gate Report
+→ Vẫn phải chờ xác nhận
+```
 
 ---
 
@@ -44,34 +72,35 @@ Kích hoạt khi người dùng nói:
 ┌─────────────────────────────────────────────────────────────────┐
 │  CREATIVE BLOCK (Phase 1-6) — Quyết định video ĐẸP hay XẤU    │
 │                                                                 │
-│  Phase 1 → Role & Constraints                                  │
-│  Phase 2 → Art Direction & Visual System           ⭐ CRITICAL  │
-│  Phase 3 → Story & Timeline Structure                           │
-│  Phase 4 → Asset Inventory                         ⭐ CRITICAL  │
-│  Phase 5 → SVG/Asset Generation                                │
-│  Phase 6 → Motion Primitives Definition                         │
+│  Phase 1 → Role & Constraints           ⛔ CHECKPOINT          │
+│  Phase 2 → Art Direction & Visual System ⭐⛔ CHECKPOINT       │
+│  Phase 3 → Story & Timeline Structure    ⛔ CHECKPOINT          │
+│  Phase 4 → Asset Inventory              ⭐⛔ CHECKPOINT        │
+│  Phase 5 → SVG/Asset Generation          ⛔ CHECKPOINT          │
+│  Phase 6 → Motion Primitives Definition  ⛔ CHECKPOINT          │
 ├─────────────────────────────────────────────────────────────────┤
 │  ENGINEERING BLOCK (Phase 7-9) — Quyết định code ỔN hay LỖI    │
 │                                                                 │
-│  Phase 7 → Component Architecture                               │
-│  Phase 8 → Code Generation                                      │
-│  Phase 9 → Assembly + QA + Render                               │
+│  Phase 7 → Component Architecture        ⛔ CHECKPOINT          │
+│  Phase 8 → Code Generation               ⛔ CHECKPOINT          │
+│  Phase 9 → Assembly + QA + Render         ⛔ FINAL GATE         │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ### SKILL ROUTING — AI PHẢI DÙNG SKILL NÀO Ở PHASE NÀO
 
-| Phase | Workflow File | Skills BẮT BUỘC | Skills TÙY CHỌN | Gate Output |
-|-------|--------------|-----------------|-----------------|-------------|
-| 1 | `workflows/phase-1-role-setup.md` | — | `channel-style-analyst` | Channel identity, duration, audience |
-| 2 | `workflows/phase-2-art-direction.md` | `brainstorming` | `ui-ux-pro-max` | Visual system approved |
-| 3 | `workflows/phase-3-storyboard.md` | `writing-plans` | — | Scene list, D[], T[], escalation |
-| 4 | `workflows/phase-4-asset-inventory.md` | — | `channel-style-analyst` | Asset checklist complete |
-| 5 | `workflows/phase-5-svg-generation.md` | — | `openclaw-video-toolkit` | Assets created/located |
-| 6 | `workflows/phase-6-motion-primitives.md` | `remotion-best-practices` | — | Primitive map + diversity check |
-| 7 | `workflows/phase-7-architecture.md` | `remotion-best-practices` | — | Component tree approved |
-| 8 | `workflows/phase-8-code-generation.md` | `executing-plans` | `test-driven-development` | Code compiles clean |
-| 9 | `workflows/phase-9-assembly-qa.md` | `verification-before-completion` | `systematic-debugging` | QA ≥ 14/16, MP4 rendered |
+| Phase | Workflow File | Skills BẮT BUỘC | Skills TÙY CHỌN | Gate Output | Checkpoint |
+|-------|--------------|-----------------|-----------------|-------------|-----------|
+| 1 | `workflows/phase-1-role-setup.md` | — | `channel-style-analyst` | Channel identity, duration, audience | ⛔ DỪNG |
+| 2 | `workflows/phase-2-art-direction.md` | `brainstorming` | `ui-ux-pro-max` | Visual system approved | ⛔ DỪNG |
+| 3 | `workflows/phase-3-storyboard.md` | `writing-plans` | — | Scene list, D[], T[], escalation | ⛔ DỪNG |
+| 4 | `workflows/phase-4-asset-inventory.md` | — | `channel-style-analyst` | Asset checklist complete | ⛔ DỪNG |
+| 5 | `workflows/phase-5-svg-generation.md` | — | `openclaw-video-toolkit` | Assets created/located | ⛔ DỪNG |
+| 6 | `workflows/phase-6-motion-primitives.md` | `remotion-best-practices` | — | Primitive map + diversity check | ⛔ DỪNG |
+| 7 | `workflows/phase-7-architecture.md` | `remotion-best-practices` | — | Component tree approved | ⛔ DỪNG |
+| 8 | `workflows/phase-8-code-generation.md` | `executing-plans` | `test-driven-development` | Code compiles clean | ⛔ DỪNG |
+| 9 | `workflows/phase-9-assembly-qa.md` | `verification-before-completion` | `systematic-debugging` | QA ≥ 22/24, MP4 rendered | ⛔ DỪNG |
+
 
 ---
 

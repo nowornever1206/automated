@@ -76,6 +76,11 @@ FILES TO CREATE:
 [ ] Update Root.tsx — register new Composition
 ```
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Component Tree + Import Map cho user.
+> Hỏi: **"Bạn xác nhận Phase 7? Component architecture và imports có đúng không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 8. CHỜ user xác nhận.**
+
 ## Output — GATE 7 REPORT
 ```
 ═══ GATE 7 PASSED ═══
@@ -91,4 +96,4 @@ Status: ✅ READY FOR PHASE 8
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 8 — Code Generation
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**

@@ -100,6 +100,11 @@ Nếu video > 90 giây:
 - Xác định break point tự nhiên
 - Thiết kế Transition Bridge scene
 
+## ⛔ CHECKPOINT — MANDATORY STOP
+> **DỪNG LẠI ĐÂY.** Trình bày Storyboard + Component Assignment cho user.
+> Hỏi: **"Bạn xác nhận Phase 3? Storyboard, component assignment, và timeline có OK không?"**
+> **TUYỆT ĐỐI KHÔNG tự động chuyển sang Phase 4. CHỜ user xác nhận.**
+
 ## Output — GATE 3 REPORT
 ```
 ═══ GATE 3 PASSED ═══
@@ -120,4 +125,4 @@ Status: ✅ READY FOR PHASE 4
 ════════════════════════
 ```
 
-## ⏭️ Next: Phase 4 — Asset Inventory
+> ⛔ **AI DỪNG Ở ĐÂY. KHÔNG VIẾT THÊM GÌ. CHỜ USER TRẢ LỜI.**
