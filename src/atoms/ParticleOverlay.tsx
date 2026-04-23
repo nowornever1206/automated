@@ -156,8 +156,8 @@ const Sparkles: React.FC<{ count: number; color: string; intensity: number }> = 
 };
 
 // ── Mist: translucent gradient layers drifting ──────────────────────────────
-const MistLayer: React.FC<{ count: number; color: string; intensity: number }> = ({
-  count, color, intensity,
+const MistLayer: React.FC<{ count: number; intensity: number }> = ({
+  count, intensity,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -186,8 +186,8 @@ const MistLayer: React.FC<{ count: number; color: string; intensity: number }> =
 };
 
 // ── Light Rays: angled gradient beams ───────────────────────────────────────
-const LightRays: React.FC<{ count: number; color: string; intensity: number }> = ({
-  count, color, intensity,
+const LightRays: React.FC<{ count: number; intensity: number }> = ({
+  count, intensity,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -228,8 +228,8 @@ export const ParticleOverlay: React.FC<ParticleOverlayProps> = ({
     fireflies: <Fireflies count={count} color={color} intensity={intensity} />,
     petals: <Petals count={count} color={color} intensity={intensity} />,
     sparkles: <Sparkles count={count} color={color} intensity={intensity} />,
-    mist: <MistLayer count={count} color={color} intensity={intensity} />,
-    lightRays: <LightRays count={count} color={color} intensity={intensity} />,
+    mist: <MistLayer count={count} intensity={intensity} />,
+    lightRays: <LightRays count={count} intensity={intensity} />,
   };
   return renderers[type] ?? null;
 };

@@ -158,6 +158,30 @@ function evenSplitFallback(scenes, totalDurationSec) {
     }));
 }
 
+function normalizeTimelineWithoutOverlap(scenes) {
+    const normalized = [];
+    let cursor = 0;
+
+    for (const scene of scenes) {
+        const start = Number.isFinite(scene.startFrame) ? Math.round(scene.startFrame) : cursor;
+        const end = Number.isFinite(scene.endFrame) ? Math.round(scene.endFrame) : start + 150;
+        const duration = Math.max(1, Number.isFinite(scene.duration) ? Math.round(scene.duration) : end - start);
+
+        const safeStart = Math.max(cursor, start);
+        const safeEnd = safeStart + duration;
+
+        normalized.push({
+            ...scene,
+            startFrame: safeStart,
+            endFrame: safeEnd,
+            duration,
+        });
+        cursor = safeEnd;
+    }
+
+    return normalized;
+}
+
 function processPlan() {
     console.log('Plan Processor (v3): Starting...');
 
@@ -194,6 +218,8 @@ function processPlan() {
             console.log(`  [PATCH] ${updatedScenes[i].id}: assigned frames ${prevEnd}-${prevEnd + 150}`);
         }
     }
+
+    updatedScenes = normalizeTimelineWithoutOverlap(updatedScenes);
 
     const lastScene = updatedScenes[updatedScenes.length - 1];
     const totalFrames = lastScene && lastScene.endFrame ? lastScene.endFrame + 30 : 900;

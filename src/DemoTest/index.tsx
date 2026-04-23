@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing, staticFile, Audio } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CORE DNA: Based on analysis of 28 Dark Needle videos
@@ -99,17 +99,6 @@ const StickFigure: React.FC<{
 };
 
 // ── Chair Prop (Core: 75% of videos) ──────────────────────────────────────
-const Chair: React.FC<{ x: number; y: number; scale?: number }> = ({ x, y, scale = 1 }) => (
-  <div style={{ position: 'absolute', left: x, top: y, transform: `scale(${scale})` }}>
-    <Glow intensity={0.2}>
-      <svg width="80" height="90" viewBox="0 0 80 90">
-        <path d="M15,30 L15,90 M65,30 L65,90 M15,30 L65,30 M10,30 L10,0 L70,0 L70,30" 
-              stroke={C.white} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      </svg>
-    </Glow>
-  </div>
-);
-
 // ── Arrow Connector (Core: 96% of videos!) ────────────────────────────────
 const Arrow: React.FC<{
   x1: number; y1: number; x2: number; y2: number;

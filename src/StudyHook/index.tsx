@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, interpolate, Easing, Img, staticFile } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 
 const C = { bg: '#0A0A0C', white: '#FFFFFF', yellow: '#F5E500', red: '#CC0000', green: '#22C55E', dim: 'rgba(255,255,255,0.55)' };
 

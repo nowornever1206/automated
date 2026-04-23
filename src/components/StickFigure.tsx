@@ -1,6 +1,6 @@
 import React from 'react';
 import { useCurrentFrame, interpolate, Easing } from 'remotion';
-import { CircleHead, WrenchHead, SyringeHead, GearHead, CrownHead, MaskHead, CrackedCircleHead } from './Icons';
+import { CircleHead, WrenchHead, SyringeHead, GearHead, CrownHead, MaskHead, CrackedCircleHead, IconProps } from './Icons';
 
 export type HeadType = 'circle' | 'wrench' | 'syringe' | 'gear' | 'crown' | 'mask' | 'cracked';
 
@@ -13,7 +13,7 @@ export type StickFigureProps = {
   posture?: 'upright' | 'slouched';
 };
 
-const headComponents: Record<HeadType, React.FC<any>> = {
+const headComponents: Record<HeadType, React.FC<IconProps>> = {
   circle: CircleHead,
   wrench: WrenchHead,
   syringe: SyringeHead,

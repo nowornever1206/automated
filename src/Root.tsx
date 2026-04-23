@@ -1,9 +1,10 @@
 /**
- * ROOT.TSX — Khóa cứng
- * Chỉ đăng ký Composition. Không chứa logic.
+ * ROOT.TSX - Locked entrypoint
+ * Register compositions only. Keep logic outside this file.
  */
 import "./index.css";
 import { Composition } from "remotion";
+import { AutoVideo } from "./AutoVideo";
 import { IconDemo } from "./IconDemo";
 import { TheHook } from "./TheHook";
 import { Part1Redefine } from "./Part1Redefine";
@@ -139,6 +140,14 @@ export const RemotionRoot: React.FC = () => {
         id="Part2Priorities"
         component={Part2Priorities}
         durationInFrames={2190}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="AutoVideo"
+        component={AutoVideo}
+        durationInFrames={2143}
         fps={30}
         width={1920}
         height={1080}

@@ -193,7 +193,6 @@ const Heart: React.FC<{x:number;y:number;s?:number;color?:string}> = ({x,y,s=1,c
 
 // S1: text_only — HOOK (CORE) | 0-100
 const S1: React.FC = () => {
-  const frame = useCurrentFrame();
   return (
     <CinematicWrapper start={0} end={100}>
       <div style={{display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',height:'100%'}}>

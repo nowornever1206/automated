@@ -1,10 +1,8 @@
 import React from 'react';
-import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { interpolate, useCurrentFrame } from 'remotion';
 
 export const Scene1: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
   // The couple appears from 0 to 2 seconds (0 to 60 frames)
   // Let's fade them out around frame 60
   const opacity = interpolate(frame, [45, 60], [1, 0], {

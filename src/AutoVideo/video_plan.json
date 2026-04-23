@@ -33,8 +33,8 @@
         "headType": "mask",
         "posture": "slouched"
       },
-      "startFrame": 182,
-      "endFrame": 347,
+      "startFrame": 183,
+      "endFrame": 348,
       "duration": 165
     },
     {
@@ -48,8 +48,8 @@
         "headType": "gear",
         "posture": "slouched"
       },
-      "startFrame": 347,
-      "endFrame": 777,
+      "startFrame": 348,
+      "endFrame": 778,
       "duration": 430
     },
     {
@@ -63,8 +63,8 @@
         "headType": "wrench",
         "posture": "slouched"
       },
-      "startFrame": 777,
-      "endFrame": 832,
+      "startFrame": 778,
+      "endFrame": 833,
       "duration": 55
     },
     {
@@ -78,7 +78,7 @@
         "headType": "cracked",
         "posture": "slouched"
       },
-      "startFrame": 832,
+      "startFrame": 833,
       "endFrame": 1052,
       "duration": 219
     },

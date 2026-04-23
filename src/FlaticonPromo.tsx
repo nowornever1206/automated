@@ -19,11 +19,18 @@ import {
   interpolate, Easing, spring,
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
-import { COLORS, FONTS, TIMING } from './motion/tokens';
+import { COLORS } from './motion/tokens';
 import { ParticleOverlay } from './atoms/ParticleOverlay';
+import { CameraRig } from './camera/CameraRig';
+import { CinematicOverlays } from './layouts';
+import { MeaningArrow } from './arrows';
+import { getAssetById } from './assets';
 
 const FPS = 30;
 const s = (sec: number) => Math.round(sec * FPS);
+const FORMAT_TAGS = ['format-png', 'format-svg', 'format-psd']
+  .map((assetId) => getAssetById(assetId))
+  .filter(Boolean) as Array<{ id: string; source: string }>;
 
 // ── Shared Styles ───────────────────────────────────────────────────────────
 const center: React.CSSProperties = {
@@ -37,7 +44,6 @@ const heroFont: React.CSSProperties = {
 // ── Scene 1: HOOK ───────────────────────────────────────────────────────────
 const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const op = interpolate(frame, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const scale = interpolate(frame, [0, 12], [1.3, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic),
@@ -209,8 +215,8 @@ const StatsScene: React.FC = () => {
           display: 'flex', gap: 24, marginTop: 40, justifyContent: 'center',
           opacity: labelOp,
         }}>
-          {['PNG', 'SVG', 'EPS', 'PSD', 'BASE64'].map((fmt, i) => (
-            <div key={fmt} style={{
+          {FORMAT_TAGS.map((asset, i) => (
+            <div key={asset.id} style={{
               padding: '8px 20px', borderRadius: 6,
               border: `2px solid ${COLORS.accent}`,
               color: COLORS.accent, fontSize: 18, fontWeight: 700,
@@ -223,7 +229,7 @@ const StatsScene: React.FC = () => {
                 easing: Easing.out(Easing.cubic),
               })})`,
             }}>
-              {fmt}
+              {asset.source.replace('label:', '').toUpperCase()}
             </div>
           ))}
         </div>
@@ -411,6 +417,15 @@ const PriceScene: React.FC = () => {
           TIẾT KIỆM ~80%
         </span>
       </div>
+      <MeaningArrow
+        from={{ x: 1200, y: 545 }}
+        to={{ x: 840, y: 620 }}
+        delay={62}
+        duration={18}
+        meaning="compare"
+        color={COLORS.accent}
+        thickness={4}
+      />
     </AbsoluteFill>
   );
 };
@@ -526,33 +541,36 @@ const CtaScene: React.FC = () => {
 export const FlaticonPromo: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.background }}>
-      <Sequence from={s(0)} durationInFrames={s(4)}>
-        <HookScene />
-      </Sequence>
-      <Sequence from={s(4)} durationInFrames={s(10)}>
-        <PainScene />
-      </Sequence>
-      <Sequence from={s(14)} durationInFrames={s(5)}>
-        <SolutionScene />
-      </Sequence>
-      <Sequence from={s(19)} durationInFrames={s(7)}>
-        <StatsScene />
-      </Sequence>
-      <Sequence from={s(26)} durationInFrames={s(12)}>
-        <FeaturesScene />
-      </Sequence>
-      <Sequence from={s(38)} durationInFrames={s(6)}>
-        <ValueScene />
-      </Sequence>
-      <Sequence from={s(44)} durationInFrames={s(10)}>
-        <PriceScene />
-      </Sequence>
-      <Sequence from={s(54)} durationInFrames={s(6)}>
-        <AudienceScene />
-      </Sequence>
-      <Sequence from={s(60)} durationInFrames={s(5)}>
-        <CtaScene />
-      </Sequence>
+      <CameraRig mode="drift" startScale={1.01} endScale={1.04} strength={0.03}>
+        <Sequence from={s(0)} durationInFrames={s(4)}>
+          <HookScene />
+        </Sequence>
+        <Sequence from={s(4)} durationInFrames={s(10)}>
+          <PainScene />
+        </Sequence>
+        <Sequence from={s(14)} durationInFrames={s(5)}>
+          <SolutionScene />
+        </Sequence>
+        <Sequence from={s(19)} durationInFrames={s(7)}>
+          <StatsScene />
+        </Sequence>
+        <Sequence from={s(26)} durationInFrames={s(12)}>
+          <FeaturesScene />
+        </Sequence>
+        <Sequence from={s(38)} durationInFrames={s(6)}>
+          <ValueScene />
+        </Sequence>
+        <Sequence from={s(44)} durationInFrames={s(10)}>
+          <PriceScene />
+        </Sequence>
+        <Sequence from={s(54)} durationInFrames={s(6)}>
+          <AudienceScene />
+        </Sequence>
+        <Sequence from={s(60)} durationInFrames={s(5)}>
+          <CtaScene />
+        </Sequence>
+      </CameraRig>
+      <CinematicOverlays grainOpacity={0.05} vignetteOpacity={0.42} />
     </AbsoluteFill>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, interpolate, Easing, spring, useVideoConfig } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
 import { StickFigure, StickFigureProps } from '../components/StickFigure';
 import { COLORS, FONTS, TIMING } from '../motion/tokens';
 
@@ -23,8 +23,6 @@ export const DarkBeat: React.FC<DarkBeatProps> = ({
   posture = 'upright'
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
   // Only render during this scene's frame range
   if (frame < startFrame || frame > endFrame) return null;
 

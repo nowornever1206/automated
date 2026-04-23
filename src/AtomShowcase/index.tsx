@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame, interpolate, Easing } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, interpolate } from 'remotion';
 import { ArcPath, PhaseLabel, SpeechBubble, StackList, CrossOut, CircleHighlight } from '../atoms';
 
 // ═══════════════════════════════════════════════════════════════════

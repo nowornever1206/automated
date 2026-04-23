@@ -33,6 +33,14 @@ export const TerminalScene: React.FC<TerminalSceneProps> = ({
 
   const headerH = 36;
   const cursorBlink = Math.sin(frame / fps * Math.PI * 2) > 0;
+  const lastVisibleIndex = lines.reduce((lastIndex, _line, index) => {
+    const start = index * framesPerLine;
+    const progress = interpolate(frame, [start, start + framesPerLine * 0.6], [0, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    return progress > 0 ? index : lastIndex;
+  }, -1);
 
   return (
     <AbsoluteFill style={{
@@ -78,12 +86,7 @@ export const TerminalScene: React.FC<TerminalSceneProps> = ({
             const visibleChars = Math.floor(lineProgress * line.text.length);
             const displayed = line.text.slice(0, visibleChars);
             const isTyping = lineProgress < 1;
-            const isLastVisible = i === lines.findLastIndex((_, j) => {
-              const s = j * framesPerLine;
-              return interpolate(frame, [s, s + framesPerLine * 0.6], [0, 1], {
-                extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
-              }) > 0;
-            });
+            const isLastVisible = i === lastVisibleIndex;
 
             return (
               <div key={i} style={{

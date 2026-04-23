@@ -2,6 +2,15 @@ import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import presetsData from './animation_presets.json';
 
+type AnimationPreset = {
+  name: string;
+  config: {
+    damping?: number;
+    mass?: number;
+    stiffness?: number;
+  };
+};
+
 interface SceneProps {
   text: string;
   startFrame: number;
@@ -18,7 +27,7 @@ export const DynamicScene: React.FC<SceneProps> = ({ text, startFrame, endFrame,
   const { fps } = useVideoConfig();
 
   // Lấy cấu hình Preset nếu có
-  const preset = presetsData.presets.find(p => p.name === style?.preset) || presetsData.presets[0];
+  const preset = presetsData.presets.find((p: AnimationPreset) => p.name === style?.preset) || presetsData.presets[0];
 
   // Logic hiển thị
   const opacity = interpolate(

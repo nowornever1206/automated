@@ -1,10 +1,8 @@
 import React from 'react';
-import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { interpolate, useCurrentFrame } from 'remotion';
 
 export const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
   // Scene 4 starts around frame 390 (13 seconds in)
   
   // Spotlight opacity

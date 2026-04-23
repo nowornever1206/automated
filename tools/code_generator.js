@@ -1,10 +1,14 @@
 /**
  * code_generator.js
- * 
- * Reads video_plan.json → Generates src/AutoVideo/Scenes.tsx and src/AutoVideo/index.tsx
- * This is the CRITICAL missing piece that connects the JSON plan to actual Remotion code.
- * 
- * Usage: node tools/code_generator.js
+ *
+ * Reads src/AutoVideo/video_plan.json and generates:
+ * - src/AutoVideo/Scenes.tsx
+ * - src/AutoVideo/index.tsx
+ *
+ * Design goals:
+ * - Scene timing is explicit with <Sequence from durationInFrames>.
+ * - Templates receive local frame ranges (startFrame=0).
+ * - Output is safe for repos with multiple compositions.
  */
 
 const fs = require('fs');
@@ -14,127 +18,178 @@ const PLAN_PATH = path.join(__dirname, '../src/AutoVideo/video_plan.json');
 const SCENES_OUTPUT = path.join(__dirname, '../src/AutoVideo/Scenes.tsx');
 const INDEX_OUTPUT = path.join(__dirname, '../src/AutoVideo/index.tsx');
 
+const DEFAULT_SCENE_FRAMES = 150;
+
+const q = (value) => JSON.stringify(String(value ?? ''));
+
+function toPositiveInt(value, fallback) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  const rounded = Math.round(value);
+  return rounded > 0 ? rounded : fallback;
+}
+
+function normalizeScenes(inputScenes) {
+  const scenes = Array.isArray(inputScenes) ? inputScenes : [];
+  let cursor = 0;
+
+  return scenes.map((scene) => {
+    const hasStart = typeof scene.startFrame === 'number' && Number.isFinite(scene.startFrame);
+    const startFrame = hasStart ? Math.max(0, Math.round(scene.startFrame)) : cursor;
+
+    const durationFromField = toPositiveInt(scene.duration, 0);
+    const hasEnd = typeof scene.endFrame === 'number' && Number.isFinite(scene.endFrame);
+    const endFrame = hasEnd ? Math.max(startFrame + 1, Math.round(scene.endFrame)) : null;
+
+    let duration = durationFromField;
+    if (!duration) {
+      duration = endFrame ? Math.max(1, endFrame - startFrame) : DEFAULT_SCENE_FRAMES;
+    }
+
+    const normalized = {
+      ...scene,
+      startFrame,
+      duration,
+      endFrame: startFrame + duration,
+    };
+    cursor = normalized.endFrame;
+    return normalized;
+  });
+}
+
 function generatePropsCode(scene) {
   const props = [];
   const p = scene.params || {};
 
-  // Fallback: ensure startFrame/endFrame are always valid numbers
-  const startFrame = typeof scene.startFrame === 'number' ? scene.startFrame : 0;
-  const endFrame = typeof scene.endFrame === 'number' ? scene.endFrame : startFrame + 150;
+  // Local range because scene is wrapped by <Sequence>.
+  props.push('startFrame={0}');
+  props.push(`endFrame={${scene.duration}}`);
 
-  props.push(`startFrame={${startFrame}}`);
-  props.push(`endFrame={${endFrame}}`);
-
-  switch(scene.template) {
+  switch (scene.template) {
     case 'BigTextReveal':
-      if (p.subtitle) props.push(`subtitle="${p.subtitle}"`);
-      props.push(`mainText="${p.mainText || p.text || ''}"`);
-      if (p.accentColor) props.push(`accentColor="${p.accentColor}"`);
+      if (p.subtitle) props.push(`subtitle={${q(p.subtitle)}}`);
+      props.push(`mainText={${q(p.mainText || p.text || '')}}`);
+      if (p.accentColor) props.push(`accentColor={${q(p.accentColor)}}`);
       break;
 
     case 'KeywordCards':
-      if (p.subtitle) props.push(`subtitle="${p.subtitle}"`);
+      if (p.subtitle) props.push(`subtitle={${q(p.subtitle)}}`);
       props.push(`keywords={${JSON.stringify(p.keywords || [])}}`);
       break;
 
     case 'SequentialLines':
       props.push(`lines={${JSON.stringify(p.lines || [])}}`);
-      if (p.glowLastLine !== undefined) props.push(`glowLastLine={${p.glowLastLine}}`);
+      if (p.glowLastLine !== undefined) props.push(`glowLastLine={${Boolean(p.glowLastLine)}}`);
       break;
 
     case 'ImpactWord':
-      props.push(`word="${p.word || p.text || ''}"`);
-      if (p.color) props.push(`color="${p.color}"`);
-      if (p.flash !== undefined) props.push(`flash={${p.flash}}`);
+      props.push(`word={${q(p.word || p.text || '')}}`);
+      if (p.color) props.push(`color={${q(p.color)}}`);
+      if (p.flash !== undefined) props.push(`flash={${Boolean(p.flash)}}`);
       break;
 
     case 'CounterReveal':
-      props.push(`targetNumber={${p.targetNumber || 0}}`);
-      props.push(`label="${p.label || ''}"`);
-      if (p.subtitle1) props.push(`subtitle1="${p.subtitle1}"`);
-      if (p.subtitle2) props.push(`subtitle2="${p.subtitle2}"`);
-      if (p.highlightWord) props.push(`highlightWord="${p.highlightWord}"`);
-      if (p.color) props.push(`color="${p.color}"`);
-      if (p.strikethroughText) props.push(`strikethroughText="${p.strikethroughText}"`);
+      props.push(`targetNumber={${Number(p.targetNumber) || 0}}`);
+      props.push(`label={${q(p.label || '')}}`);
+      if (p.subtitle1) props.push(`subtitle1={${q(p.subtitle1)}}`);
+      if (p.subtitle2) props.push(`subtitle2={${q(p.subtitle2)}}`);
+      if (p.highlightWord) props.push(`highlightWord={${q(p.highlightWord)}}`);
+      if (p.color) props.push(`color={${q(p.color)}}`);
+      if (p.strikethroughText) props.push(`strikethroughText={${q(p.strikethroughText)}}`);
       break;
 
     case 'TriedItAllList':
       props.push(`items={${JSON.stringify(p.items || [])}}`);
-      if (p.lastItemAccent !== undefined) props.push(`lastItemAccent={${p.lastItemAccent}}`);
-      if (p.accentColor) props.push(`accentColor="${p.accentColor}"`);
+      if (p.lastItemAccent !== undefined) props.push(`lastItemAccent={${Boolean(p.lastItemAccent)}}`);
+      if (p.accentColor) props.push(`accentColor={${q(p.accentColor)}}`);
       break;
 
     case 'DarkBeat':
-      if (p.conceptWord) props.push(`conceptWord="${p.conceptWord}"`);
-      if (p.supportText) props.push(`supportText="${p.supportText}"`);
-      if (p.conceptColor) props.push(`conceptColor="${p.conceptColor}"`);
-      if (p.headType) props.push(`headType="${p.headType}"`);
-      if (p.posture) props.push(`posture="${p.posture}"`);
+      if (p.conceptWord) props.push(`conceptWord={${q(p.conceptWord)}}`);
+      if (p.supportText) props.push(`supportText={${q(p.supportText)}}`);
+      if (p.conceptColor) props.push(`conceptColor={${q(p.conceptColor)}}`);
+      if (p.headType) props.push(`headType={${q(p.headType)}}`);
+      if (p.posture) props.push(`posture={${q(p.posture)}}`);
       break;
 
     default:
-      console.warn(`⚠️ Unknown template: ${scene.template}`);
+      console.warn(`[WARN] Unknown template: ${scene.template}`);
   }
 
   return props.join('\n        ');
 }
 
 function generate() {
-  console.log('🔨 Code Generator: Reading video_plan.json...');
+  console.log('[CodeGen] Reading video_plan.json');
 
   if (!fs.existsSync(PLAN_PATH)) {
-    console.error('❌ video_plan.json not found at:', PLAN_PATH);
+    console.error(`[ERR] video_plan.json not found at ${PLAN_PATH}`);
     process.exit(1);
   }
 
   const plan = JSON.parse(fs.readFileSync(PLAN_PATH, 'utf-8'));
-  const scenes = plan.scenes || [];
+  const scenes = normalizeScenes(plan.scenes || []);
 
-  // Collect unique template names
-  const usedTemplates = [...new Set(scenes.map(s => s.template))];
+  if (scenes.length === 0) {
+    console.error('[ERR] No scenes found in plan');
+    process.exit(1);
+  }
 
-  // Generate Scenes.tsx
-  const scenesCode = `// AUTO-GENERATED by code_generator.js — DO NOT EDIT MANUALLY
+  const usedTemplates = [...new Set(scenes.map((scene) => scene.template).filter(Boolean))];
+  const templatesImport =
+    usedTemplates.length > 0 ? `import { ${usedTemplates.join(', ')} } from '../templates';` : '';
+
+  const scenesCode = `// AUTO-GENERATED by code_generator.js - DO NOT EDIT MANUALLY
 import React from 'react';
-import { ${usedTemplates.join(', ')} } from '../templates';
+${templatesImport}
 
-${scenes.map((scene, i) => `
+${scenes
+  .map(
+    (scene, i) => `
 export const Scene${i + 1}: React.FC = () => (
   <${scene.template}
         ${generatePropsCode(scene)}
   />
-);`).join('\n')}
+);`
+  )
+  .join('\n')}
 `;
 
-  fs.writeFileSync(SCENES_OUTPUT, scenesCode);
-  console.log(`✅ Generated: ${SCENES_OUTPUT} (${scenes.length} scenes)`);
+  fs.writeFileSync(SCENES_OUTPUT, scenesCode, 'utf-8');
+  console.log(`[CodeGen] Generated ${SCENES_OUTPUT} (${scenes.length} scenes)`);
 
-  // Generate index.tsx (Composition)
   const sceneImports = scenes.map((_, i) => `Scene${i + 1}`).join(', ');
+  const sequenceLines = scenes
+    .map(
+      (scene, i) => `      <Sequence from={${scene.startFrame}} durationInFrames={${scene.duration}}>
+        <Scene${i + 1} />
+      </Sequence>`
+    )
+    .join('\n');
   const palette = plan.palette || { bg: '#0a0a0a' };
 
-  const indexCode = `// AUTO-GENERATED by code_generator.js — DO NOT EDIT MANUALLY
+  const indexCode = `// AUTO-GENERATED by code_generator.js - DO NOT EDIT MANUALLY
 import React from 'react';
-import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, staticFile } from 'remotion';
+import { CameraRig } from '../camera/CameraRig';
+import { CinematicOverlays } from '../layouts/CinematicOverlays';
 import { ${sceneImports} } from './Scenes';
 
 export const AutoVideo: React.FC = () => {
-  const frame = useCurrentFrame();
-  const vignettePulse = interpolate(Math.sin(frame / 60), [-1, 1], [0.3, 0.5]);
-
   return (
-    <AbsoluteFill style={{ backgroundColor: '${palette.bg || '#0a0a0a'}', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <AbsoluteFill style={{ backgroundColor: ${q(palette.bg || '#0a0a0a')}, fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <Audio src={staticFile('vo_full.mp3')} />
-      <div style={{ position: 'absolute', inset: 0, background: \`radial-gradient(circle at center, transparent 40%, rgba(0,0,0,\${vignettePulse}) 100%)\`, pointerEvents: 'none', zIndex: 100 }} />
-${scenes.map((_, i) => `      <Scene${i + 1} />`).join('\n')}
+      <CameraRig mode="drift" startScale={1.03} endScale={1} strength={0.02}>
+${sequenceLines}
+      </CameraRig>
+      <CinematicOverlays grainOpacity={0.05} vignetteOpacity={0.42} />
     </AbsoluteFill>
   );
 };
 `;
 
-  fs.writeFileSync(INDEX_OUTPUT, indexCode);
-  console.log(`✅ Generated: ${INDEX_OUTPUT}`);
-  console.log(`📊 Total frames: ${plan.totalFrames || 'unknown'}`);
+  fs.writeFileSync(INDEX_OUTPUT, indexCode, 'utf-8');
+  console.log(`[CodeGen] Generated ${INDEX_OUTPUT}`);
+  console.log(`[CodeGen] Total frames: ${plan.totalFrames || 'unknown'}`);
 }
 
 generate();

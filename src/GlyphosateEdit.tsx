@@ -9,6 +9,9 @@ import {
   spring,
 } from 'remotion';
 import { loadFont } from '@remotion/google-fonts/Inter';
+import { CameraRig } from './camera/CameraRig';
+import { CinematicOverlays } from './layouts';
+import { MeaningArrow } from './arrows';
 
 // ═══════════════════════════════════════════════════════════════
 // GLYPHOSATE EDITORIAL — Monochromatic Fact-Check
@@ -38,30 +41,6 @@ const POP = { mass: 0.4, stiffness: 600, damping: 12 };
 const D = [150, 180, 210, 90, 180, 150, 180, 150, 120];
 const T: number[] = [];
 { let a = 0; for (const d of D) { T.push(a); a += d; } }
-const TOTAL = D.reduce((a, b) => a + b, 0);
-
-// ═══ OVERLAYS (CORE — every scene) ══════════════════════════
-
-const EditorialGrain: React.FC = () => (
-  <AbsoluteFill style={{ zIndex: 998, opacity: 0.08, pointerEvents: 'none', mixBlendMode: 'overlay' }}>
-    <svg width="100%" height="100%">
-      <filter id="eg">
-        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" seed={42} />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#eg)" />
-    </svg>
-  </AbsoluteFill>
-);
-
-const Vignette: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      zIndex: 999, pointerEvents: 'none',
-      background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.65) 100%)',
-    }}
-  />
-);
 
 // ═══ HELPERS ═════════════════════════════════════════════════
 
@@ -75,6 +54,12 @@ const useFade = (delay: number, dur = 12) => {
   const frame = useCurrentFrame();
   return interpolate(frame, [delay, delay + dur], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 };
+
+const fadeAt = (frame: number, delay: number, dur = 12) =>
+  interpolate(frame, [delay, delay + dur], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
 // Thin editorial line drawing from center
 const DrawLine: React.FC<{
@@ -94,7 +79,7 @@ const DrawLine: React.FC<{
 const CutText: React.FC<{
   children: string; size: number; delay: number;
   color?: string; weight?: number; top?: string;
-  maxW?: number; ls?: string; tt?: string;
+  maxW?: number; ls?: string; tt?: React.CSSProperties['textTransform'];
 }> = ({
   children, size, delay, color = C.white, weight = 800,
   top = '50%', maxW = 1600, ls = '0.04em', tt = 'uppercase',
@@ -107,7 +92,7 @@ const CutText: React.FC<{
       transform: `translate(-50%, calc(-50% + ${ty}px))`,
       opacity: s, textAlign: 'center', color, fontSize: size,
       fontFamily, fontWeight: weight, letterSpacing: ls,
-      textTransform: tt as any,
+      textTransform: tt,
       textShadow: '3px 3px 0 rgba(0,0,0,0.4), 6px 6px 0 rgba(0,0,0,0.12)',
       lineHeight: 1.15, maxWidth: maxW,
     }}>
@@ -136,19 +121,6 @@ const SubText: React.FC<{
   );
 };
 
-// Slow camera pull-back (CORE)
-const CameraWrap: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const frame = useCurrentFrame();
-  const scale = interpolate(frame, [0, TOTAL], [1.06, 1.0], {
-    extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic),
-  });
-  return (
-    <AbsoluteFill style={{ transform: `scale(${scale})` }}>
-      {children}
-    </AbsoluteFill>
-  );
-};
-
 // ═══ SCENE 1 — HOOK ═════════════════════════════════════════
 // "GLYPHOSATE" — full-screen editorial reveal
 const S1Hook: React.FC = () => {
@@ -166,7 +138,7 @@ const S1Hook: React.FC = () => {
       {/* Corner labels — editorial framing */}
       <div style={{
         position: 'absolute', top: 60, right: 80,
-        opacity: useFade(50), color: C.g25, fontSize: 14,
+        opacity: fadeAt(frame, 50), color: C.g25, fontSize: 14,
         fontFamily, fontWeight: 600, letterSpacing: '0.1em',
       }}>
         FACT CHECK
@@ -207,6 +179,7 @@ const S2Order: React.FC = () => {
 
 // ═══ SCENE 3 — THE CLAIMS ═══════════════════════════════════
 const S3Claims: React.FC = () => {
+  const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       {/* Header */}
@@ -222,7 +195,7 @@ const S3Claims: React.FC = () => {
         textAlign: 'center', maxWidth: 900,
       }}>
         <div style={{
-          opacity: useFade(18),
+          opacity: fadeAt(frame, 18),
           color: C.g80, fontSize: 34, fontFamily, fontWeight: 800,
           letterSpacing: '0.01em', lineHeight: 1.3,
           textShadow: '2px 2px 0 rgba(0,0,0,0.3)',
@@ -230,7 +203,7 @@ const S3Claims: React.FC = () => {
           {'"'}A SLAP IN THE FACE TO THE THOUSANDS OF AMERICANS WHO HAVE GOTTEN CANCER{'"'}
         </div>
         <div style={{
-          opacity: useFade(40), marginTop: 16,
+          opacity: fadeAt(frame, 40), marginTop: 16,
           color: C.g40, fontSize: 16, fontFamily, fontWeight: 600,
           letterSpacing: '0.08em', textTransform: 'uppercase',
         }}>
@@ -247,7 +220,7 @@ const S3Claims: React.FC = () => {
         textAlign: 'center', maxWidth: 900,
       }}>
         <div style={{
-          opacity: useFade(60),
+          opacity: fadeAt(frame, 60),
           color: C.g80, fontSize: 30, fontFamily, fontWeight: 800,
           letterSpacing: '0.01em', lineHeight: 1.3,
           textShadow: '2px 2px 0 rgba(0,0,0,0.3)',
@@ -255,7 +228,7 @@ const S3Claims: React.FC = () => {
           TRUMP IS {'"'}SIDING WITH THE CHEMICAL COMPANY THAT IS CAUSING THE CANCERS{'"'}
         </div>
         <div style={{
-          opacity: useFade(80), marginTop: 16,
+          opacity: fadeAt(frame, 80), marginTop: 16,
           color: C.g40, fontSize: 16, fontFamily, fontWeight: 600,
           letterSpacing: '0.08em', textTransform: 'uppercase',
         }}>
@@ -291,6 +264,7 @@ const S4Transition: React.FC = () => {
 // ═══ SCENE 5 — EVIDENCE ═════════════════════════════════════
 // Evidence points — stacked list with editorial markers
 const S5Evidence: React.FC = () => {
+  const frame = useCurrentFrame();
   const items = [
     { text: 'SOME EVIDENCE IN LAB ANIMALS', sub: 'Links to cancers in controlled studies' },
     { text: 'NHL IN AGRICULTURAL WORKERS', sub: 'Non-Hodgkin lymphoma association observed' },
@@ -312,13 +286,13 @@ const S5Evidence: React.FC = () => {
               position: 'absolute', top: `${yPct}%`, left: 'calc(50% - 380px)',
               transform: 'translateY(-50%)',
               width: 10, height: 10, borderRadius: '50%',
-              background: C.g40, opacity: useFade(baseDelay),
+              background: C.g40, opacity: fadeAt(frame, baseDelay),
             }} />
             {/* Main text */}
             <div style={{
               position: 'absolute', top: `${yPct}%`, left: 'calc(50% - 350px)',
               transform: 'translateY(-50%)',
-              opacity: useFade(baseDelay + 3),
+              opacity: fadeAt(frame, baseDelay + 3),
             }}>
               <div style={{
                 color: C.g95, fontSize: 32, fontFamily, fontWeight: 800,
@@ -397,22 +371,22 @@ const S7Split: React.FC = () => {
         transform: 'translate(-50%, -50%)',
         textAlign: 'center', width: 400,
       }}>
-        <div style={{
-          opacity: useFade(20), color: C.g40, fontSize: 14,
+      <div style={{
+          opacity: fadeAt(frame, 20), color: C.g40, fontSize: 14,
           fontFamily, fontWeight: 600, letterSpacing: '0.1em',
         }}>
           WHO / IARC · 2015
         </div>
-        <div style={{
-          opacity: useFade(30), color: C.white, fontSize: 36,
+      <div style={{
+          opacity: fadeAt(frame, 30), color: C.white, fontSize: 36,
           fontFamily, fontWeight: 900, marginTop: 20, lineHeight: 1.2,
           textShadow: '2px 2px 0 rgba(0,0,0,0.4)',
           letterSpacing: '0.02em',
         }}>
           PROBABLY CARCINOGENIC
         </div>
-        <div style={{
-          opacity: useFade(45), color: C.g40, fontSize: 16,
+      <div style={{
+          opacity: fadeAt(frame, 45), color: C.g40, fontSize: 16,
           fontFamily, fontWeight: 400, marginTop: 16, lineHeight: 1.5,
         }}>
           Based on lab animal data and "limited" real-world evidence
@@ -425,22 +399,22 @@ const S7Split: React.FC = () => {
         transform: 'translate(-50%, -50%)',
         textAlign: 'center', width: 400,
       }}>
-        <div style={{
-          opacity: useFade(25), color: C.g40, fontSize: 14,
+      <div style={{
+          opacity: fadeAt(frame, 25), color: C.g40, fontSize: 14,
           fontFamily, fontWeight: 600, letterSpacing: '0.1em',
         }}>
           U.S. EPA · 2017
         </div>
-        <div style={{
-          opacity: useFade(35), color: C.white, fontSize: 36,
+      <div style={{
+          opacity: fadeAt(frame, 35), color: C.white, fontSize: 36,
           fontFamily, fontWeight: 900, marginTop: 20, lineHeight: 1.2,
           textShadow: '2px 2px 0 rgba(0,0,0,0.4)',
           letterSpacing: '0.02em',
         }}>
           UNLIKELY CARCINOGENIC
         </div>
-        <div style={{
-          opacity: useFade(50), color: C.g40, fontSize: 16,
+      <div style={{
+          opacity: fadeAt(frame, 50), color: C.g40, fontSize: 16,
           fontFamily, fontWeight: 400, marginTop: 16, lineHeight: 1.5,
         }}>
           Large-scale study of 54,000+ agricultural workers
@@ -452,6 +426,15 @@ const S7Split: React.FC = () => {
       <SubText size={20} delay={60} top="70%" color={C.g60}>
         Different agencies, different methodologies, different conclusions
       </SubText>
+      <MeaningArrow
+        from={{ x: 770, y: 392 }}
+        to={{ x: 1130, y: 392 }}
+        delay={55}
+        duration={18}
+        meaning="compare"
+        color={C.g80}
+        thickness={3}
+      />
 
       {/* Kennedy callout */}
       <SubText size={16} delay={80} top="82%" color={C.g25}>
@@ -464,6 +447,7 @@ const S7Split: React.FC = () => {
 // ═══ SCENE 8 — EXPERT QUOTE ═════════════════════════════════
 // "THE OVERALL PICTURE IS MESSY" — oversized keyword snap
 const S8Expert: React.FC = () => {
+  const frame = useCurrentFrame();
   const messy = useSnap(40, POP);
   const messyScale = interpolate(messy, [0, 1], [1.4, 1]);
   return (
@@ -472,7 +456,7 @@ const S8Expert: React.FC = () => {
       <div style={{
         position: 'absolute', top: '25%', left: '50%',
         transform: 'translate(-50%, -50%)',
-        opacity: useFade(8), color: C.g15, fontSize: 200,
+        opacity: fadeAt(frame, 8), color: C.g15, fontSize: 200,
         fontFamily, fontWeight: 900, lineHeight: 1,
       }}>
         {'\u201C'}
@@ -535,7 +519,7 @@ const S9Close: React.FC = () => {
 export const GlyphosateEdit: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.bg }}>
-      <CameraWrap>
+      <CameraRig mode="push" startScale={1.03} endScale={1.0} strength={0.03}>
         <Sequence from={T[0]} durationInFrames={D[0]}><S1Hook /></Sequence>
         <Sequence from={T[1]} durationInFrames={D[1]}><S2Order /></Sequence>
         <Sequence from={T[2]} durationInFrames={D[2]}><S3Claims /></Sequence>
@@ -545,9 +529,8 @@ export const GlyphosateEdit: React.FC = () => {
         <Sequence from={T[6]} durationInFrames={D[6]}><S7Split /></Sequence>
         <Sequence from={T[7]} durationInFrames={D[7]}><S8Expert /></Sequence>
         <Sequence from={T[8]} durationInFrames={D[8]}><S9Close /></Sequence>
-      </CameraWrap>
-      <EditorialGrain />
-      <Vignette />
+      </CameraRig>
+      <CinematicOverlays grainOpacity={0.08} vignetteOpacity={0.55} />
     </AbsoluteFill>
   );
 };

@@ -9,21 +9,12 @@ import { AbsoluteFill, useCurrentFrame, interpolate, Easing, spring, useVideoCon
 // ── Templates (Assume optimized for springs internally) ────────────────
 import { DarkBeat } from '../templates/DarkBeat';
 import { BigTextReveal } from '../templates/BigTextReveal';
-import { ImpactWord } from '../templates/ImpactWord';
-import { KeywordCards } from '../templates/KeywordCards';
-import { CounterReveal } from '../templates/CounterReveal';
-import { SequentialLines } from '../templates/SequentialLines';
-import { TriedItAllList } from '../templates/TriedItAllList';
 
 // ── Components ───────────────────────────────────────────────────────
 import { StickFigure } from '../components/StickFigure';
 import { ProFigure } from '../components/ProFigure';
 
 // ── Atoms ────────────────────────────────────────────────────────────
-import { ArcPath } from '../atoms/ArcPath';
-import { PhaseLabel } from '../atoms/PhaseLabel';
-import { SpeechBubble } from '../atoms/SpeechBubble';
-import { StackList } from '../atoms/StackList';
 import { CrossOut } from '../atoms/CrossOut';
 
 const C = {
@@ -143,9 +134,6 @@ const S6_Smooth = () => (
 
 // Final Export remains structured similarly but with higher discipline in internal timings
 export const UltimateStudy: React.FC = () => {
-  const f = useCurrentFrame();
-  const totalFrames = 4500;
-  
   return (
     <AbsoluteFill style={{ backgroundColor:C.bg, fontFamily: "'Impact', sans-serif" }}>
       {/* Scene 1-15 optimized with wrappers and springs */}

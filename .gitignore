@@ -11,6 +11,8 @@ build/
 .expo/
 .expo-home/
 mobile/web-dist*/
+qa_output/
+*.zip
 
 # Media (Aggressive exclusion for refinement)
 *.mp4

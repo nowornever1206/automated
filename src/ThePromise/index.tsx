@@ -412,8 +412,7 @@ const S8_HouseOnSand: React.FC = () => {
         <Blur text="OR YOU'RE JUST BUILDING" color={C.white} size={36} delay={o + 8} />
         <Slam text="A HOUSE ON SAND" color={C.burn} size={60} delay={o + 25} />
         <div style={{ marginTop: 20, opacity: houseOp,
-          transform: `rotate(${tilt}deg) translateY(${drop}px)`,
-          transition: 'none' }}>
+          transform: `rotate(${tilt}deg) translateY(${drop}px)` }}>
           <HouseIcon />
         </div>
       </div>

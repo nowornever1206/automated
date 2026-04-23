@@ -88,7 +88,7 @@ const TransitionBridge: React.FC = () => {
 export const FullScript: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: C.bg }}>
     {/* Part 1: 3 Things to Redefine (0 → 1830) */}
-    <Sequence from={0} durationInFrames={PART1_DUR}>
+    <Sequence durationInFrames={PART1_DUR}>
       <Part1Redefine />
     </Sequence>
 
